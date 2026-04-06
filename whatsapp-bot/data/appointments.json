@@ -1,0 +1,22 @@
+[
+  {
+    "id": "RDV-TEST-001",
+    "phone": "+237644556677",
+    "clientName": "Aurore Essame",
+    "service": "Coiffure",
+    "date": "11/06/2025",
+    "slot": "10:00",
+    "status": "confirmed",
+    "createdAt": "2025-06-10T07:00:00.000Z"
+  },
+  {
+    "id": "RDV-TEST-002",
+    "phone": "+237633445566",
+    "clientName": "Denis Mfegue",
+    "service": "Consultation",
+    "date": "12/06/2025",
+    "slot": "14:00",
+    "status": "confirmed",
+    "createdAt": "2025-06-10T08:30:00.000Z"
+  }
+]

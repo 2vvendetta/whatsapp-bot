@@ -1,0 +1,28 @@
+[
+  {
+    "id": "ORD-TEST-001",
+    "phone": "+237612345678",
+    "name": "Mamadou Bello",
+    "type": "restaurant",
+    "items": ["Poulet DG", "Coca-Cola"],
+    "total": 6800,
+    "mode": "Livraison",
+    "address": "Akwa, près du rond-point Deido",
+    "payment": "Mobile Money",
+    "status": "delivered",
+    "createdAt": "2025-06-10T08:22:00.000Z"
+  },
+  {
+    "id": "ORD-TEST-002",
+    "phone": "+237698765432",
+    "name": "Ange Nkomo",
+    "type": "commerce",
+    "items": ["T-Shirt Premium x2"],
+    "total": 10000,
+    "mode": "Commerce",
+    "address": "Bepanda, Rue des Écoles",
+    "payment": "À la livraison",
+    "status": "pending",
+    "createdAt": "2025-06-10T09:11:00.000Z"
+  }
+]

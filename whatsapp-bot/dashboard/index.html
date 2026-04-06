@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>WhatsApp Bot — Dashboard Admin</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:      #f4f6f9;
+      --card:    #ffffff;
+      --border:  #e2e8f0;
+      --text:    #1a202c;
+      --muted:   #718096;
+      --green:   #25d366;
+      --green-l: #d4f3e2;
+      --blue:    #3b82f6;
+      --blue-l:  #dbeafe;
+      --amber:   #f59e0b;
+      --amber-l: #fef3c7;
+      --red:     #ef4444;
+      --red-l:   #fee2e2;
+      --purple:  #8b5cf6;
+      --purple-l:#ede9fe;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* ── Sidebar ── */
+    .layout { display: flex; min-height: 100vh; }
+
+    .sidebar {
+      width: 220px;
+      background: #1a1f2e;
+      color: #e2e8f0;
+      padding: 24px 0;
+      flex-shrink: 0;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+    }
+
+    .sidebar-brand {
+      padding: 0 20px 24px;
+      border-bottom: 1px solid #2d3447;
+    }
+    .sidebar-brand h1 { font-size: 16px; font-weight: 700; color: #fff; }
+    .sidebar-brand p  { font-size: 12px; color: #718096; margin-top: 2px; }
+
+    .sidebar-nav { padding: 16px 0; }
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 20px;
+      cursor: pointer;
+      font-size: 14px;
+      color: #a0aec0;
+      transition: background .15s, color .15s;
+      border-left: 3px solid transparent;
+    }
+    .nav-item:hover         { background: #2d3447; color: #fff; }
+    .nav-item.active        { background: #2d3447; color: #fff; border-left-color: var(--green); }
+    .nav-item .icon         { font-size: 16px; }
+
+    .sidebar-footer {
+      padding: 16px 20px 0;
+      border-top: 1px solid #2d3447;
+      margin-top: auto;
+      font-size: 12px;
+      color: #718096;
+    }
+
+    /* ── Main ── */
+    .main { flex: 1; padding: 28px; overflow: hidden; }
+
+    .page-title {
+      font-size: 22px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .page-sub { font-size: 14px; color: var(--muted); margin-bottom: 24px; }
+
+    /* ── Cards ── */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+
+    /* ── Stats grid ── */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .stat-header { display: flex; justify-content: space-between; align-items: center; }
+    .stat-label  { font-size: 13px; color: var(--muted); font-weight: 500; }
+    .stat-icon   {
+      width: 36px; height: 36px;
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px;
+    }
+    .stat-value  { font-size: 28px; font-weight: 700; line-height: 1; }
+    .stat-diff   { font-size: 12px; color: var(--muted); }
+    .stat-diff.up   { color: #16a34a; }
+    .stat-diff.down { color: var(--red); }
+
+    /* ── Grid 2 col ── */
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px; }
+    @media (max-width: 900px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    /* ── Tables ── */
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    .card-title  { font-size: 15px; font-weight: 600; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th {
+      text-align: left;
+      padding: 8px 12px;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+      color: var(--muted);
+      border-bottom: 1px solid var(--border);
+    }
+    td {
+      padding: 12px;
+      border-bottom: 1px solid #f1f5f9;
+      vertical-align: middle;
+    }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: #f8fafc; }
+
+    /* ── Badges ── */
+    .badge {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .badge-pending  { background: var(--amber-l);  color: #92400e; }
+    .badge-done     { background: var(--green-l);  color: #065f46; }
+    .badge-cancel   { background: var(--red-l);    color: #991b1b; }
+    .badge-confirm  { background: var(--blue-l);   color: #1e40af; }
+
+    /* ── Search bar ── */
+    .search-bar {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .search-bar input, .search-bar select {
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 13px;
+      background: var(--card);
+      color: var(--text);
+      outline: none;
+    }
+    .search-bar input:focus { border-color: var(--blue); }
+    .search-bar input { flex: 1; }
+
+    /* ── Chart placeholder ── */
+    .chart-wrap { position: relative; height: 200px; }
+
+    /* ── Tab buttons ── */
+    .tabs { display: flex; gap: 4px; margin-bottom: 20px; }
+    .tab {
+      padding: 7px 16px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      font-size: 13px;
+      cursor: pointer;
+      color: var(--muted);
+      transition: all .15s;
+    }
+    .tab.active { background: var(--blue); color: #fff; border-color: var(--blue); }
+
+    /* ── Refresh btn ── */
+    .btn {
+      padding: 7px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      font-size: 13px;
+      cursor: pointer;
+      color: var(--text);
+      transition: background .15s;
+    }
+    .btn:hover { background: var(--bg); }
+    .btn-primary { background: var(--blue); color: #fff; border-color: var(--blue); }
+    .btn-primary:hover { background: #2563eb; }
+
+    /* ── Live indicator ── */
+    .live { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); animation: pulse 2s infinite; }
+    @keyframes pulse { 0%,100%{ opacity:1; } 50%{ opacity:.4; } }
+
+    /* ── Page sections ── */
+    .page { display: none; }
+    .page.active { display: block; }
+
+    /* ── Notification ── */
+    .toast-wrap {
+      position: fixed; bottom: 24px; right: 24px; z-index: 999;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .toast {
+      background: #1a1f2e; color: #fff;
+      padding: 12px 18px; border-radius: 10px;
+      font-size: 13px; max-width: 280px;
+      animation: slide-in .3s ease;
+    }
+    @keyframes slide-in { from { transform: translateX(120%); } to { transform: translateX(0); } }
+
+    /* Donut chart */
+    .donut-wrap { display: flex; align-items: center; gap: 20px; }
+    .donut-legend { display: flex; flex-direction: column; gap: 8px; font-size: 13px; }
+    .legend-item { display: flex; align-items: center; gap: 8px; }
+    .legend-dot { width: 10px; height: 10px; border-radius: 50%; }
+  </style>
+</head>
+<body>
+<div class="layout">
+
+  <!-- ── Sidebar ─────────────────────────────────────────────────────────────── -->
+  <nav class="sidebar">
+    <div class="sidebar-brand">
+      <h1>💬 WA Bot Admin</h1>
+      <p>Tableau de bord</p>
+    </div>
+    <div class="sidebar-nav" id="nav">
+      <div class="nav-item active" data-page="overview">
+        <span class="icon">📊</span> Vue d'ensemble
+      </div>
+      <div class="nav-item" data-page="orders">
+        <span class="icon">🛒</span> Commandes
+      </div>
+      <div class="nav-item" data-page="appointments">
+        <span class="icon">📅</span> Rendez-vous
+      </div>
+      <div class="nav-item" data-page="conversations">
+        <span class="icon">💬</span> Conversations
+      </div>
+      <div class="nav-item" data-page="notifications">
+        <span class="icon">🔔</span> Notifications
+      </div>
+    </div>
+    <div class="sidebar-footer">
+      <div class="live"><span class="dot"></span> Bot en ligne</div>
+      <p style="margin-top:8px">v1.0.0 — Douala, CM</p>
+    </div>
+  </nav>
+
+  <!-- ── Main content ──────────────────────────────────────────────────────── -->
+  <main class="main">
+
+    <!-- ── Overview ── -->
+    <div class="page active" id="page-overview">
+      <div class="page-title">Vue d'ensemble</div>
+      <div class="page-sub" id="date-sub"></div>
+
+      <div class="stats-grid" id="stats-grid"></div>
+
+      <div class="grid-2">
+        <!-- Recent orders -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">🛒 Dernières commandes</span>
+            <button class="btn" onclick="navigate('orders')">Voir tout</button>
+          </div>
+          <table id="tbl-recent-orders">
+            <thead><tr><th>Réf.</th><th>Client</th><th>Montant</th><th>Statut</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+
+        <!-- Revenue donut -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">📈 Répartition des ventes</span>
+          </div>
+          <div class="donut-wrap">
+            <canvas id="donut-canvas" width="140" height="140"></canvas>
+            <div class="donut-legend" id="donut-legend"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Daily revenue bar -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">💰 Revenus des 7 derniers jours (FCFA)</span>
+          <div class="live"><span class="dot"></span> Temps réel</div>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="bar-canvas"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Orders ── -->
+    <div class="page" id="page-orders">
+      <div class="page-title">Commandes</div>
+      <div class="page-sub">Toutes les commandes reçues via WhatsApp</div>
+      <div class="search-bar">
+        <input id="order-search" type="text" placeholder="🔍 Rechercher par nom, réf…" oninput="renderOrders()"/>
+        <select id="order-filter" onchange="renderOrders()">
+          <option value="">Tous les statuts</option>
+          <option value="pending">En attente</option>
+          <option value="confirmed">Confirmé</option>
+          <option value="delivered">Livré</option>
+          <option value="cancelled">Annulé</option>
+        </select>
+        <button class="btn btn-primary" onclick="exportCSV('orders')">⬇️ Export CSV</button>
+      </div>
+      <div class="card">
+        <table id="tbl-orders">
+          <thead>
+            <tr>
+              <th>Réf.</th><th>Date</th><th>Client</th><th>Téléphone</th>
+              <th>Articles</th><th>Total</th><th>Mode</th><th>Statut</th><th>Action</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ── Appointments ── -->
+    <div class="page" id="page-appointments">
+      <div class="page-title">Rendez-vous</div>
+      <div class="page-sub">Agenda des rendez-vous clients</div>
+      <div class="search-bar">
+        <input id="appt-search" type="text" placeholder="🔍 Rechercher…" oninput="renderAppointments()"/>
+        <button class="btn btn-primary" onclick="exportCSV('appointments')">⬇️ Export CSV</button>
+      </div>
+      <div class="card">
+        <table id="tbl-appts">
+          <thead>
+            <tr><th>Réf.</th><th>Date RDV</th><th>Heure</th><th>Client</th><th>Téléphone</th><th>Service</th><th>Statut</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ── Conversations ── -->
+    <div class="page" id="page-conversations">
+      <div class="page-title">Conversations actives</div>
+      <div class="page-sub">Sessions WhatsApp en cours</div>
+      <div class="card" id="conv-list">
+        <p style="color:var(--muted);font-size:14px;padding:8px 0">
+          📡 Connectez le bot à votre serveur pour voir les sessions en temps réel.<br>
+          <code style="font-size:12px">GET /admin/sessions</code> retourne les sessions actives.
+        </p>
+      </div>
+    </div>
+
+    <!-- ── Notifications ── -->
+    <div class="page" id="page-notifications">
+      <div class="page-title">Notifications</div>
+      <div class="page-sub">Envoyer des rappels et messages en masse</div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title" style="margin-bottom:16px">📅 Rappels RDV automatiques</div>
+          <p style="font-size:13px;color:var(--muted);margin-bottom:16px">
+            Le bot envoie automatiquement un rappel la veille du rendez-vous via le template WhatsApp <code>rdv_reminder</code>.
+          </p>
+          <div style="background:#f8fafc;border-radius:8px;padding:12px;font-size:13px;margin-bottom:12px">
+            <strong>📲 Exemple de message :</strong><br><br>
+            Bonjour <em>[Prénom]</em> 👋<br>
+            Rappel : votre rendez-vous <strong>[Service]</strong> est prévu demain <strong>[Date]</strong> à <strong>[Heure]</strong>.<br>
+            Répondez <em>CONFIRMER</em> ou <em>ANNULER</em>.
+          </div>
+          <button class="btn btn-primary" onclick="toast('✅ Rappels activés pour demain !')">Envoyer les rappels demain</button>
+        </div>
+        <div class="card">
+          <div class="card-title" style="margin-bottom:16px">📢 Message en masse</div>
+          <p style="font-size:13px;color:var(--muted);margin-bottom:12px">
+            Envoyez une promotion ou information à tous vos clients.
+          </p>
+          <textarea id="broadcast-msg" placeholder="Bonjour ! 🎉 Nous avons une offre spéciale pour vous…"
+            style="width:100%;height:100px;padding:10px;border:1px solid var(--border);border-radius:8px;font-size:13px;resize:vertical;margin-bottom:12px"></textarea>
+          <div style="display:flex;gap:8px">
+            <button class="btn btn-primary" onclick="toast('📤 Message planifié pour envoi !')">Envoyer maintenant</button>
+            <button class="btn" onclick="toast('📝 Brouillon enregistré')">Sauvegarder</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- Toast container -->
+<div class="toast-wrap" id="toast-wrap"></div>
+
+<script>
+// ── Demo data (remplacé par appels API en prod) ────────────────────────────────
+const DEMO_ORDERS = [
+  { id:'ORD-001', createdAt:'2025-06-10T08:22:00Z', name:'Mamadou Bello',    phone:'+237612345678', items:['Poulet DG','Coca-Cola'],   total:6800,  mode:'🛵 Livraison',      payment:'Mobile Money', status:'delivered' },
+  { id:'ORD-002', createdAt:'2025-06-10T09:11:00Z', name:'Ange Nkomo',       phone:'+237698765432', items:['T-Shirt Premium ×2'],      total:10000, mode:'🏠 Commerce',       payment:'À la livraison', status:'pending' },
+  { id:'ORD-003', createdAt:'2025-06-10T10:45:00Z', name:'Fatou Diallo',     phone:'+237677889900', items:['Ndolé complet','Jus gingembre'], total:6500, mode:'🛵 Livraison', payment:'Mobile Money', status:'confirmed' },
+  { id:'ORD-004', createdAt:'2025-06-09T14:00:00Z', name:'Paul Atangana',    phone:'+237655443322', items:['Sac à dos','Casquette'],   total:18500, mode:'🏠 Commerce',       payment:'Carte bancaire', status:'delivered' },
+  { id:'ORD-005', createdAt:'2025-06-09T17:30:00Z', name:'Christiane Mboa',  phone:'+237611223344', items:['Burger maison ×3'],        total:13500, mode:'🥡 À emporter',     payment:'Espèces', status:'cancelled' },
+  { id:'ORD-006', createdAt:'2025-06-08T11:00:00Z', name:'Ibrahim Yaya',     phone:'+237699887766', items:['Poisson braisé'],          total:7000,  mode:'🪑 Sur place',      payment:'Espèces', status:'delivered' },
+  { id:'ORD-007', createdAt:'2025-06-08T13:15:00Z', name:'Solange Tchoupo',  phone:'+237622334455', items:['Montre classique'],        total:20000, mode:'🏠 Commerce',       payment:'Mobile Money', status:'pending' },
+];
+
+const DEMO_APPTS = [
+  { id:'RDV-001', createdAt:'2025-06-10T07:00:00Z', clientName:'Aurore Essame',  phone:'+237644556677', service:'Coiffure',    date:'11/06/2025', slot:'10:00', status:'confirmed' },
+  { id:'RDV-002', createdAt:'2025-06-10T08:30:00Z', clientName:'Denis Mfegue',   phone:'+237633445566', service:'Consultation',date:'12/06/2025', slot:'14:00', status:'confirmed' },
+  { id:'RDV-003', createdAt:'2025-06-09T16:00:00Z', clientName:'Raïssa Ngo',     phone:'+237655667788', service:'Massage',     date:'11/06/2025', slot:'09:00', status:'confirmed' },
+  { id:'RDV-004', createdAt:'2025-06-09T09:00:00Z', clientName:'Claude Ebene',   phone:'+237677889901', service:'Manucure',    date:'10/06/2025', slot:'15:00', status:'confirmed' },
+  { id:'RDV-005', createdAt:'2025-06-08T12:00:00Z', clientName:'Marie-Claire B.', phone:'+237611223355', service:'Coiffure',   date:'13/06/2025', slot:'11:00', status:'pending'   },
+];
+
+// ── Helpers ────────────────────────────────────────────────────────────────────
+const fmt = n => new Intl.NumberFormat('fr-FR').format(n) + ' FCFA';
+
+function statusBadge(s) {
+  const map = {
+    pending:   ['badge-pending',  'En attente'],
+    confirmed: ['badge-confirm',  'Confirmé'],
+    delivered: ['badge-done',     'Livré'],
+    cancelled: ['badge-cancel',   'Annulé'],
+  };
+  const [cls, label] = map[s] || ['badge-confirm', s];
+  return `<span class="badge ${cls}">${label}</span>`;
+}
+
+function shortDate(iso) {
+  return new Date(iso).toLocaleDateString('fr-FR', { day:'2-digit', month:'2-digit', year:'2-digit', hour:'2-digit', minute:'2-digit' });
+}
+
+// ── Navigation ─────────────────────────────────────────────────────────────────
+function navigate(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById(`page-${page}`).classList.add('active');
+  document.querySelector(`[data-page="${page}"]`).classList.add('active');
+}
+
+document.getElementById('nav').querySelectorAll('.nav-item').forEach(item => {
+  item.addEventListener('click', () => navigate(item.dataset.page));
+});
+
+// ── Stats ──────────────────────────────────────────────────────────────────────
+function renderStats() {
+  const totalRevenue = DEMO_ORDERS.filter(o => o.status !== 'cancelled').reduce((s,o)=>s+o.total,0);
+  const todayOrders  = DEMO_ORDERS.filter(o => o.createdAt.startsWith('2025-06-10')).length;
+  const stats = [
+    { icon:'💰', label:'Revenus totaux',    value: fmt(totalRevenue), diff:'+12% ce mois',   up:true,  bg:'#d4f3e2', color:'#065f46' },
+    { icon:'🛒', label:'Commandes totales', value: DEMO_ORDERS.length, diff:'+3 aujourd\'hui', up:true,  bg:'#dbeafe', color:'#1e40af' },
+    { icon:'📅', label:'Rendez-vous',       value: DEMO_APPTS.length, diff:'5 cette semaine', up:true,  bg:'#ede9fe', color:'#5b21b6' },
+    { icon:'⏳', label:'En attente',        value: DEMO_ORDERS.filter(o=>o.status==='pending').length, diff:'À traiter', up:false, bg:'#fef3c7', color:'#92400e' },
+  ];
+  document.getElementById('stats-grid').innerHTML = stats.map(s => `
+    <div class="stat-card">
+      <div class="stat-header">
+        <span class="stat-label">${s.label}</span>
+        <div class="stat-icon" style="background:${s.bg};color:${s.color}">${s.icon}</div>
+      </div>
+      <div class="stat-value">${s.value}</div>
+      <div class="stat-diff ${s.up?'up':'down'}">${s.up?'▲':'▼'} ${s.diff}</div>
+    </div>
+  `).join('');
+}
+
+// ── Recent orders table ────────────────────────────────────────────────────────
+function renderRecentOrders() {
+  const tbody = document.querySelector('#tbl-recent-orders tbody');
+  tbody.innerHTML = DEMO_ORDERS.slice(0,5).map(o => `
+    <tr>
+      <td><code style="font-size:11px">${o.id}</code></td>
+      <td>${o.name}</td>
+      <td style="font-weight:600">${fmt(o.total)}</td>
+      <td>${statusBadge(o.status)}</td>
+    </tr>
+  `).join('');
+}
+
+// ── Full orders page ───────────────────────────────────────────────────────────
+function renderOrders() {
+  const q = (document.getElementById('order-search')?.value||'').toLowerCase();
+  const f = document.getElementById('order-filter')?.value||'';
+  const filtered = DEMO_ORDERS.filter(o =>
+    (!q || o.name.toLowerCase().includes(q) || o.id.toLowerCase().includes(q)) &&
+    (!f || o.status === f)
+  );
+  const tbody = document.querySelector('#tbl-orders tbody');
+  tbody.innerHTML = filtered.map(o => `
+    <tr>
+      <td><code style="font-size:11px">${o.id}</code></td>
+      <td style="font-size:12px;color:var(--muted)">${shortDate(o.createdAt)}</td>
+      <td>${o.name}</td>
+      <td style="font-size:12px">${o.phone}</td>
+      <td style="font-size:12px">${o.items.join(', ')}</td>
+      <td style="font-weight:600">${fmt(o.total)}</td>
+      <td style="font-size:12px">${o.payment}</td>
+      <td>${statusBadge(o.status)}</td>
+      <td>
+        <button class="btn" style="font-size:11px;padding:4px 8px" onclick="changeStatus('${o.id}')">Modifier</button>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function changeStatus(id) {
+  const order = DEMO_ORDERS.find(o => o.id === id);
+  if (!order) return;
+  const statuses = ['pending','confirmed','delivered','cancelled'];
+  const idx = statuses.indexOf(order.status);
+  order.status = statuses[(idx+1) % statuses.length];
+  renderOrders();
+  renderRecentOrders();
+  renderStats();
+  toast(`✅ ${order.id} → ${order.status}`);
+}
+
+// ── Appointments page ──────────────────────────────────────────────────────────
+function renderAppointments() {
+  const q = (document.getElementById('appt-search')?.value||'').toLowerCase();
+  const filtered = DEMO_APPTS.filter(a =>
+    !q || a.clientName.toLowerCase().includes(q) || a.id.toLowerCase().includes(q)
+  );
+  const tbody = document.querySelector('#tbl-appts tbody');
+  tbody.innerHTML = filtered.map(a => `
+    <tr>
+      <td><code style="font-size:11px">${a.id}</code></td>
+      <td>${a.date}</td>
+      <td>${a.slot}</td>
+      <td>${a.clientName}</td>
+      <td style="font-size:12px">${a.phone}</td>
+      <td>${a.service}</td>
+      <td>${statusBadge(a.status)}</td>
+    </tr>
+  `).join('');
+}
+
+// ── Donut chart ────────────────────────────────────────────────────────────────
+function drawDonut() {
+  const canvas = document.getElementById('donut-canvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const categories = [
+    { label:'Commerce',    value: DEMO_ORDERS.filter(o=>o.mode.includes('Commerce')).reduce((s,o)=>s+o.total,0), color:'#3b82f6' },
+    { label:'Restaurant',  value: DEMO_ORDERS.filter(o=>!o.mode.includes('Commerce')).reduce((s,o)=>s+o.total,0), color:'#25d366' },
+    { label:'Services',    value: DEMO_APPTS.length * 5000, color:'#8b5cf6' },
+  ];
+  const total = categories.reduce((s,c)=>s+c.value,0);
+  const cx=70, cy=70, r=55, ri=35;
+  let angle = -Math.PI/2;
+  ctx.clearRect(0,0,140,140);
+  categories.forEach(c => {
+    const slice = (c.value/total) * 2*Math.PI;
+    ctx.beginPath();
+    ctx.moveTo(cx,cy);
+    ctx.arc(cx,cy,r,angle,angle+slice);
+    ctx.closePath();
+    ctx.fillStyle = c.color;
+    ctx.fill();
+    angle += slice;
+  });
+  ctx.beginPath(); ctx.arc(cx,cy,ri,0,2*Math.PI);
+  ctx.fillStyle = '#fff'; ctx.fill();
+  ctx.fillStyle = '#1a202c'; ctx.font = '700 16px sans-serif'; ctx.textAlign='center';
+  ctx.fillText(fmt(total).replace(' FCFA',''), cx, cy-4);
+  ctx.font = '11px sans-serif'; ctx.fillStyle = '#718096';
+  ctx.fillText('FCFA', cx, cy+12);
+
+  document.getElementById('donut-legend').innerHTML = categories.map(c => `
+    <div class="legend-item">
+      <span class="legend-dot" style="background:${c.color}"></span>
+      <span>${c.label}</span>
+      <span style="color:var(--muted);margin-left:auto">${fmt(c.value)}</span>
+    </div>
+  `).join('');
+}
+
+// ── Bar chart (7-day revenue) ──────────────────────────────────────────────────
+function drawBar() {
+  const canvas = document.getElementById('bar-canvas');
+  if (!canvas) return;
+  canvas.width  = canvas.parentElement.offsetWidth;
+  canvas.height = 200;
+  const ctx = canvas.getContext('2d');
+  const days = ['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'];
+  const values = [18500, 32000, 27500, 41000, 38500, 52000, 25000];
+  const max = Math.max(...values);
+  const W=canvas.width, H=200, pad=40, barW=Math.floor((W-pad*2)/days.length * 0.55);
+  const gap = (W-pad*2)/days.length;
+  ctx.clearRect(0,0,W,H);
+
+  // Grid lines
+  for(let i=0;i<=4;i++){
+    const y = pad + (H-pad*2)*(1-i/4);
+    ctx.strokeStyle='#e2e8f0'; ctx.lineWidth=1;
+    ctx.beginPath(); ctx.moveTo(pad,y); ctx.lineTo(W-pad,y); ctx.stroke();
+    ctx.fillStyle='#718096'; ctx.font='10px sans-serif'; ctx.textAlign='right';
+    ctx.fillText(fmt(max*i/4).replace(' FCFA',''), pad-4, y+3);
+  }
+
+  // Bars
+  days.forEach((d,i) => {
+    const x = pad + gap*i + (gap-barW)/2;
+    const bH = (values[i]/max)*(H-pad*2);
+    const y  = H-pad-bH;
+    const grad = ctx.createLinearGradient(0,y,0,y+bH);
+    grad.addColorStop(0,'#3b82f6'); grad.addColorStop(1,'#93c5fd');
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.roundRect(x, y, barW, bH, [4,4,0,0]);
+    ctx.fill();
+    ctx.fillStyle='#1a202c'; ctx.font='11px sans-serif'; ctx.textAlign='center';
+    ctx.fillText(d, x+barW/2, H-pad+14);
+  });
+}
+
+// ── Toast ──────────────────────────────────────────────────────────────────────
+function toast(msg) {
+  const el = document.createElement('div');
+  el.className = 'toast';
+  el.textContent = msg;
+  document.getElementById('toast-wrap').appendChild(el);
+  setTimeout(() => el.remove(), 3500);
+}
+
+// ── Export CSV ─────────────────────────────────────────────────────────────────
+function exportCSV(type) {
+  const data = type === 'orders' ? DEMO_ORDERS : DEMO_APPTS;
+  const keys = Object.keys(data[0]);
+  const rows = [keys.join(','), ...data.map(r => keys.map(k => `"${r[k]}"`).join(','))];
+  const blob = new Blob([rows.join('\n')], {type:'text/csv'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `${type}-${Date.now()}.csv`;
+  a.click();
+  toast(`✅ Export ${type}.csv téléchargé`);
+}
+
+// ── Init ───────────────────────────────────────────────────────────────────────
+document.getElementById('date-sub').textContent =
+  new Date().toLocaleDateString('fr-FR', { weekday:'long', day:'numeric', month:'long', year:'numeric' });
+
+renderStats();
+renderRecentOrders();
+renderOrders();
+renderAppointments();
+drawDonut();
+setTimeout(drawBar, 100);
+
+// Simulate live updates
+setInterval(() => {
+  const idx = Math.floor(Math.random() * DEMO_ORDERS.length);
+  if (DEMO_ORDERS[idx].status === 'pending') {
+    DEMO_ORDERS[idx].status = 'confirmed';
+    renderStats(); renderRecentOrders(); renderOrders();
+    toast(`🔔 Commande ${DEMO_ORDERS[idx].id} confirmée`);
+  }
+}, 12000);
+</script>
+</body>
+</html>
